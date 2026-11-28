@@ -160,12 +160,12 @@ instance (Applicative m, LeftReductive s, FactorialMonoid s, Ord s) => MultiPars
    type GrammarConstraint (ParserT m g s) g' = (g ~ g', Rank2.Functor g)
    type ResultFunctor (ParserT m g s) = Compose (Compose (ParseResults s) []) m
    -- | Returns the list of all possible input prefix parses paired with the remaining input suffix.
-   parsePrefix g input = Rank2.fmap (Compose . Compose . Compose . fmap (fmap sequenceA) . fromResultList)
-                                    (snd $ head $ parseGrammarTails g input)
+   parsePrefix g = \input-> Rank2.fmap (Compose . Compose . fmap sequenceA . Compose . fromResultList)
+                                       (snd $ head $ parseGrammarTails g input)
    -- parseComplete :: (ParserInput (ParserT m g s) ~ s, Rank2.Functor g, Eq s, FactorialMonoid s) =>
    --                  g (ParserT m g s) -> s -> g (Compose (Compose (ParseResults s) []) m)
-   parseComplete g input = Rank2.fmap (Compose . fmap snd . Compose . fromResultList)
-                              (snd $ head $ parseAllTails close $ parseGrammarTails g input)
+   parseComplete g = \input-> Rank2.fmap (Compose . fmap snd . Compose . fromResultList)
+                                         (snd $ head $ parseAllTails close $ parseGrammarTails g input)
       where close = Rank2.fmap (<* eof) g
 
 -- | Memoizing parser that carries an applicative computation. Can be wrapped with
