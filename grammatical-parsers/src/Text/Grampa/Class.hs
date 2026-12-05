@@ -230,7 +230,7 @@ class Alternative m => CommittedParsing m where
    -- | Admits a possible defeat of the argument parser.
    admit :: m (CommittedResults m a) -> m a
   
--- | If a grammar is 'Lexical', its parsers can instantiate the 'TokenParsing' class.
+-- | A subclass of the 'TokenParsing' class, adding several handy methods with default implementations.
 class (DeterministicParsing m, InputCharParsing m, TokenParsing m) => LexicalParsing m where
    -- | Always succeeds, consuming all white space and comments
    lexicalWhiteSpace :: m ()
