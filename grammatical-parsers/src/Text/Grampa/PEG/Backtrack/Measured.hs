@@ -175,6 +175,12 @@ instance (Cancellative.LeftReductive s, FactorialMonoid s) => InputParsing (Pars
    type ParserInput (Parser g s) = s
    getInput = Parser p
       where p rest = Parsed 0 rest rest
+   spanned (Parser p) = Parser q
+      where q rest = case p rest of
+               Parsed len r suffix -> Parsed len (start, r, fromEnd $ remaining - len) suffix
+                  where start = fromEnd remaining
+                        remaining = Factorial.length rest
+               NoParse failure -> NoParse failure
    anyToken = Parser p
       where p rest = case Factorial.splitPrimePrefix rest
                      of Just (first, suffix) -> Parsed 1 first suffix

@@ -175,6 +175,16 @@ instance (LeftReductive s, FactorialMonoid s, Ord s) => InputParsing (Parser g s
    getInput = Parser p
       where p rest@((s, _):_) = ResultList [ResultsOfLength 0 rest (s:|[])] mempty
             p [] = ResultList [ResultsOfLength 0 [] (mempty:|[])] mempty
+   spanned (Parser p) = Parser q
+      where q rest = ResultList (surround <$> rs) failure
+               where ResultList rs failure = p rest
+                     remaining = case rest of
+                        (s, _):_ -> Factorial.length s
+                        [] -> 0
+                     start = fromEnd remaining
+                     surround (ResultsOfLength len t rs) =
+                        ResultsOfLength len t (between (fromEnd $ remaining - len) <$> rs)
+                     between end a = (start, a, end)
    anyToken = Parser p
       where p rest@((s, _):t) = case splitPrimePrefix s
                                 of Just (first, _) -> ResultList [ResultsOfLength 1 t (first:|[])] mempty

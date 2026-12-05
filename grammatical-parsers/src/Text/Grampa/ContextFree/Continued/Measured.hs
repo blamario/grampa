@@ -186,6 +186,13 @@ instance (Cancellative.LeftReductive s, Factorial.FactorialMonoid s, Ord s) => I
    type ParserInput (Parser g s) = s
    getInput = Parser p
       where p rest success failure = success rest 0 rest failure
+   spanned :: forall a. Parser g s a -> Parser g s (Pos, a, Pos)
+   spanned (Parser p) = Parser q
+      where q :: forall x. s -> ((Pos, a, Pos) -> Int -> s -> (ParseFailure Pos s -> x) -> x)
+              -> (ParseFailure Pos s -> x) -> x
+            q rest success failure = p rest success' failure
+               where success' r len = success (fromEnd remaining, r, fromEnd $ remaining - len) len
+                     remaining = Factorial.length rest
    anyToken = Parser p
       where p rest success failure =
                case Factorial.splitPrimePrefix rest

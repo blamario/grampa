@@ -186,6 +186,12 @@ instance (LeftReductive s, FactorialMonoid s) => InputParsing (Parser g s) where
    getInput = Parser p
       where p rest@((s, _):_) = Parsed s rest
             p [] = Parsed mempty []
+   spanned (Parser p) = Parser q
+      where q rest = case p rest of
+               Parsed r suffix -> Parsed (headPos rest, r, headPos suffix) suffix
+               NoParse failure -> NoParse failure
+            headPos ((s, _):_) = fromEnd (Factorial.length s)
+            headPos [] = fromEnd 0
    anyToken = Parser p
       where p rest@((s, _):t) = case Factorial.splitPrimePrefix s
                                 of Just (first, _) -> Parsed first t

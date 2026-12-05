@@ -147,6 +147,11 @@ instance (Cancellative.LeftReductive s, FactorialMonoid s, Ord s) => InputParsin
    type ParserInput (Parser g s) = s
    getInput = Parser p
       where p s = ResultList (Leaf $ ResultInfo s s) noFailure
+   spanned (Parser p) = Parser q
+      where q s = ResultList (surround <$> rs) failure
+              where ResultList rs failure = p s
+                    start = fromEnd (Factorial.length s)
+                    surround (ResultInfo suffix r) = ResultInfo suffix (start, r, fromEnd $ Factorial.length suffix)
    anyToken = Parser p
       where p s = case Factorial.splitPrimePrefix s
                   of Just (first, rest) -> ResultList (Leaf $ ResultInfo rest first) noFailure
